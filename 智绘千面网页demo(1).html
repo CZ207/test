@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智绘千面 - 智能教育导航系统 - 个性化学习方案生成 西安外国语大学高级翻译学院 —— 李睿泽 邱蕊  指导教师 —— 张小号</title>
+    <script src="https://cdn.tailwindcss.com/3.3.3"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            line-height: 1.6;
+        }
+        
+        .nav-tab {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .nav-tab.active {
+            color: #2563eb;
+            border-bottom: 3px solid #2563eb;
+        }
+        
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transform: translateY(-2px);
+        }
+        
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #eff6ff;
+            color: #2563eb;
+            font-size: 20px;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            border-radius: 4px;
+            background-color: #e2e8f0;
+            overflow: hidden;
+        }
+        
+        .progress-value {
+            height: 100%;
+            border-radius: 4px;
+            background-color: #2563eb;
+            transition: width 1s ease-in-out;
+        }
+        
+        .resource-tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 12px;
+            background-color: #eff6ff;
+            color: #2563eb;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .three-dimension {
+            position: relative;
+            height: 300px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            overflow: hidden;
+        }
+        
+        .dimension-axis {
+            position: absolute;
+            background-color: #93c5fd;
+            opacity: 0.8;
+        }
+        
+        .dimension-label {
+            position: absolute;
+            font-weight: 600;
+            color: #1d4ed8;
+        }
+        
+        .student-point {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background-color: #2563eb;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
+            transform: translate(-50%, -50%);
+        }
+        
+        .service-card {
+            border-left: 4px solid #2563eb;
+        }
+        
+        .chart-container {
+            height: 250px;
+            width: 100%;
+        }
+        
+        .form-input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        
+        .loading-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 6px solid #e2e8f0;
+            border-top: 6px solid #2563eb;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 16px;
+            }
+            
+            .three-dimension {
+                height: 250px;
+            }
+            
+            .chart-container {
+                height: 200px;
+            }
+        }
+
+        /* 通知提示样式 */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 8px;
+            background-color: #10b981;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            z-index: 1001;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        
+        .notification.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* 资源来源标签 */
+        .resource-source {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            background-color: #e0f2fe;
+            color: #0369a1;
+            margin-left: 8px;
+        }
+
+        /* 冲突检测结果 */
+        .conflict-check {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-top: 8px;
+        }
+
+        .conflict-check.no-conflict {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .conflict-check.has-conflict {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+    <!-- 页眉区域 -->
+    <header class="flex items-center justify-center p-6 bg-white shadow-md">
+        <img src="logo.jpg" alt="智绘千面 Logo" class="h-10 w-auto mr-3">
+        <h1 class="text-2xl font-bold text-gray-800">
+            西安外国语大学本科生学术研讨 - 智绘千面 - 智能教育导航系统
+        </h1>
+    </header>
+
+</head>
+<body class="min-h-screen">
+    <!-- 加载动画覆盖层 -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner"></div>
+        <p class="mt-4 text-lg text-gray-700">正在生成您的个性化学习方案...</p>
+    </div>
+
+    <!-- 通知提示 -->
+    <div id="notification" class="notification">
+        <i class="fas fa-check-circle mr-2"></i>
+        <span id="notificationText">成绩数据已同步</span>
+    </div>
+
+    <!-- 顶部标题区域 -->
+    <header class="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-12 px-4">
+        <div class="container mx-auto max-w-6xl">
+            <div class="flex flex-col md:flex-row items-center justify-between">
+                <div>
+                    <h1 class="text-3xl md:text-4xl font-bold mb-2">智绘千面</h1>
+                    <h2 class="text-1.5xl md:text-2xl font-bold mb-1">教育导航系统 - 个性化学习方案生成</h2>
+                    <p class="text-blue-100 text-lg">西安外国语大学高级翻译学院 —— 李睿泽 邱蕊  指导教师 —— 张小号</p>
+                </div>
+                <div class="mt-6 md:mt-0">
+                    <div class="flex items-center bg-white/10 backdrop-blur-sm rounded-full px-4 py-2">
+                        <i class="fas fa-user-graduate mr-2"></i>
+                        <span>智能教育解决方案</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区域 -->
+    <main class="container mx-auto max-w-6xl py-10 px-4">
+        <!-- 选项卡导航 -->
+        <div class="flex border-b border-gray-200 mb-8">
+            <div class="nav-tab active px-6 py-4 font-medium text-lg" data-tab="input-form">
+                <i class="fas fa-user-edit mr-2"></i>学生信息输入
+            </div>
+            <div class="nav-tab px-6 py-4 font-medium text-lg text-gray-500" data-tab="output-results">
+                <i class="fas fa-robot mr-2"></i>个性化方案
+            </div>
+        </div>
+
+        <!-- 学生信息输入表单 -->
+        <div id="input-form" class="content-section active">
+            <div class="card p-6 mb-8">
+                <div class="flex items-center mb-6">
+                    <div class="feature-icon mr-4">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <h2 class="text-xl font-semibold">个人信息与学习偏好</h2>
+                </div>
+                
+                <form id="studentForm" class="space-y-6">
+                    <!-- 姓名输入字段 -->
+                    <div>
+                        <label for="name" class="block text-sm font-medium text-gray-700 mb-1">姓名 <span class="text-red-500">*</span></label>
+                        <input type="text" id="name" name="name" class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="请输入您的姓名" required>
+                    </div>
+                    
+                    <!-- 专业选择 -->
+                    <div>
+                        <label for="major" class="block text-sm font-medium text-gray-700 mb-1">专业 <span class="text-red-500">*</span></label>
+                        <select id="major" name="major" class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                            <option value="">请选择专业</option>
+                            <option value="翻译">翻译</option>
+                            <option value="英语">英语</option>
+                            <option value="法语">法语</option>
+                            <option value="日语">日语</option>
+                            <option value="西班牙语">西班牙语</option>
+                            <option value="德语">德语</option>
+                            <option value="其他语言专业">其他语言专业</option>
+                        </select>
+                    </div>
+                    
+                    <!-- 年级选择 -->
+                    <div>
+                        <label for="grade" class="block text-sm font-medium text-gray-700 mb-1">年级 <span class="text-red-500">*</span></label>
+                        <select id="grade" name="grade" class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                            <option value="">请选择年级</option>
+                            <option value="2021级">2021级</option>
+                            <option value="2022级">2022级</option>
+                            <option value="2023级">2023级</option>
+                            <option value="2024级">2024级</option>
+                        </select>
+                    </div>
+                    
+                    <!-- MBTI性格类型 -->
+                    <div>
+                        <label for="mbti" class="block text-sm font-medium text-gray-700 mb-1">MBTI性格类型 <span class="text-red-500">*</span></label>
+                        <select id="mbti" name="mbti" class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                            <option value="">请选择MBTI类型</option>
+                            <option value="ISTJ">ISTJ - 物流师型</option>
+                            <option value="ISFJ">ISFJ - 守卫者型</option>
+                            <option value="INFJ">INFJ - 提倡者型</option>
+                            <option value="INTJ">INTJ - 建筑师型</option>
+                            <option value="ISTP">ISTP - 鉴赏家型</option>
+                            <option value="ISFP">ISFP - 探险家型</option>
+                            <option value="INFP">INFP - 调停者型</option>
+                            <option value="INTP">INTP - 逻辑学家型</option>
+                            <option value="ESTP">ESTP - 企业家型</option>
+                            <option value="ESFP">ESFP - 表演者型</option>
+                            <option value="ENFP">ENFP - 竞选者型</option>
+                            <option value="ENTP">ENTP - 辩论家型</option>
+                            <option value="ESTJ">ESTJ - 总经理型</option>
+                            <option value="ESFJ">ESFJ - 执政官型</option>
+                            <option value="ENFJ">ENFJ - 主人公型</option>
+                            <option value="ENTJ">ENTJ - 指挥官型</option>
+                        </select>
+                    </div>
+                    
+                    <!-- 优势领域 -->
+                    <div>
+                        <label for="strengths" class="block text-sm font-medium text-gray-700 mb-1">优势领域 <span class="text-red-500">*</span></label>
+                        <input type="text" id="strengths" name="strengths" class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="例如：口语、写作、笔译等" required>
+                    </div>
+                    
+                    <!-- 薄弱环节 -->
+                    <div>
+                        <label for="weaknesses" class="block text-sm font-medium text-gray-700 mb-1">薄弱环节 <span class="text-red-500">*</span></label>
+                        <input type="text" id="weaknesses" name="weaknesses" class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="例如：听力、词汇量、语法等" required>
+                    </div>
+                    
+                    <!-- 学习习惯描述 -->
+                    <div>
+                        <label for="learningHabits" class="block text-sm font-medium text-gray-700 mb-1">学习习惯描述 <span class="text-red-500">*</span></label>
+                        <textarea id="learningHabits" name="learningHabits" rows="4" class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="请描述您的学习习惯，例如：喜欢早晨学习、偏好视觉学习、通过实践掌握知识等" required></textarea>
+                    </div>
+                    
+                    <!-- 核心需求 -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">核心需求 <span class="text-red-500">*</span></label>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div class="flex items-center">
+                                <input type="checkbox" id="need1" name="needs" value="提升翻译能力" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                <label for="need1" class="ml-2 text-sm text-gray-700">提升翻译能力</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" id="need2" name="needs" value="获取实习资源" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                <label for="need2" class="ml-2 text-sm text-gray-700">获取实习资源</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" id="need3" name="needs" value="参加学术活动" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                <label for="need3" class="ml-2 text-sm text-gray-700">参加学术活动</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" id="need4" name="needs" value="备考专业证书" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                <label for="need4" class="ml-2 text-sm text-gray-700">备考专业证书</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" id="need5" name="needs" value="提高语言能力" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                <label for="need5" class="ml-2 text-sm text-gray-700">提高语言能力</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" id="need6" name="needs" value="了解行业前景" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                <label for="need6" class="ml-2 text-sm text-gray-700">了解行业前景</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" id="need7" name="needs" value="其他需求" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                <label for="need7" class="ml-2 text-sm text-gray-700">其他需求</label>
+                            </div>
+                        </div>
+                        <p id="needsError" class="mt-1 text-red-500 text-sm hidden">请至少选择一项核心需求</p>
+                    </div>
+
+                    <!-- 从教务系统读取数据按钮 -->
+                    <div class="flex justify-center">
+                        <button type="button" id="syncDataButton" class="bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-6 rounded-lg transition-colors duration-300 flex items-center">
+                            <i class="fas fa-sync-alt mr-2"></i>从教务系统读取数据
+                        </button>
+                    </div>
+                    
+                    <!-- 提交按钮 -->
+                    <div class="flex justify-center pt-4">
+                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-8 rounded-lg transition-colors duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                            <i class="fas fa-magic mr-2"></i>生成个性化方案
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- 系统介绍卡片 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="card p-6 bg-gradient-to-br from-blue-50 to-indigo-50">
+                    <div class="flex items-center mb-4">
+                        <div class="feature-icon mr-4">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold">智能分析</h3>
+                    </div>
+                    <p class="text-gray-600">基于您的输入信息，系统将从多个维度进行智能分析，为您生成最适合的学习方案。</p>
+                </div>
+                
+                <div class="card p-6 bg-gradient-to-br from-blue-50 to-indigo-50">
+                    <div class="flex items-center mb-4">
+                        <div class="feature-icon mr-4">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold">个性化推荐</h3>
+                    </div>
+                    <p class="text-gray-600">根据您的专业、年级、性格特点和学习习惯，为您推荐定制化的学习资源和实践机会。</p>
+                </div>
+                
+                <div class="card p-6 bg-gradient-to-br from-blue-50 to-indigo-50">
+                    <div class="flex items-center mb-4">
+                        <div class="feature-icon mr-4">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold">全面发展</h3>
+                    </div>
+                    <p class="text-gray-600">系统不仅关注您的专业能力提升，还将帮助您规划职业发展路径，实现全面成长。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 输出结果页面 -->
+        <div id="output-results" class="content-section">
+            <!-- 学生输入信息区域 -->
+            <div class="mb-8">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <!-- 基础信息卡片 -->
+                    <div class="card p-6">
+                        <div class="flex items-center mb-4">
+                            <div class="feature-icon mr-4">
+                                <i class="fas fa-id-card"></i>
+                            </div>
+                            <h2 class="text-xl font-semibold">基础信息</h2>
+                        </div>
+                        <div class="space-y-3" id="basicInfo">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">姓名</span>
+                                <span class="font-medium" id="studentName">吴耀武</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">性别</span>
+                                <span class="font-medium" id="studentGender">男</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">年级</span>
+                                <span class="font-medium" id="studentGrade">2022级</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">专业</span>
+                                <span class="font-medium" id="studentMajor">英语翻译</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">兴趣方向</span>
+                                <span class="font-medium" id="studentInterest">商务翻译</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">学习年限</span>
+                                <span class="font-medium" id="studentStudyYears">3年</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 学习特征卡片 -->
+                    <div class="card p-6">
+                        <div class="flex items-center mb-4">
+                            <div class="feature-icon mr-4">
+                                <i class="fas fa-brain"></i>
+                            </div>
+                            <h2 class="text-xl font-semibold">学习特征</h2>
+                        </div>
+                        <div class="space-y-4" id="learningFeatures">
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="text-gray-600">视觉学习能力</span>
+                                    <span class="font-medium">85%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-value" style="width: 85%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="text-gray-600">听觉学习能力</span>
+                                    <span class="font-medium">70%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-value" style="width: 70%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="text-gray-600">动手实践能力</span>
+                                    <span class="font-medium">90%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-value" style="width: 90%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="text-gray-600">团队协作能力</span>
+                                    <span class="font-medium">75%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-value" style="width: 75%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="text-gray-600">自主学习能力</span>
+                                    <span class="font-medium">65%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-value" style="width: 65%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 成绩与需求卡片 -->
+                    <div class="card p-6">
+                        <div class="flex items-center mb-4">
+                            <div class="feature-icon mr-4">
+                                <i class="fas fa-graduation-cap"></i>
+                            </div>
+                            <h2 class="text-xl font-semibold">成绩与需求</h2>
+                        </div>
+                        <div class="space-y-4" id="gradesAndNeeds">
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="text-gray-600">专业课程平均分</span>
+                                    <span class="font-medium" id="averageGrade">82/100</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-value" style="width: 82%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="text-gray-600">英语专业八级</span>
+                                    <span class="font-medium">备考中</span>
+                                </div>
+                            </div>
+                            <div class="pt-2">
+                                <h3 class="font-medium mb-2">学习需求</h3>
+                                <ul class="space-y-2" id="studentNeeds">
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check-circle text-blue-500 mt-1 mr-2"></i>
+                                        <span>提升商务英语翻译能力</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check-circle text-blue-500 mt-1 mr-2"></i>
+                                        <span>获取翻译实践机会</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check-circle text-blue-500 mt-1 mr-2"></i>
+                                        <span>准备英语专业八级考试</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check-circle text-blue-500 mt-1 mr-2"></i>
+                                        <span>了解翻译行业就业前景</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 三维适配逻辑展示 -->
+                <div class="card p-6 mb-8">
+                    <div class="flex items-center mb-6">
+                        <div class="feature-icon mr-4">
+                            <i class="fas fa-cubes"></i>
+                        </div>
+                        <h2 class="text-xl font-semibold">"性格-知识-场景"三维适配逻辑</h2>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="three-dimension">
+                            <!-- X轴：性格维度 -->
+                            <div class="dimension-axis" style="width: 100%; height: 2px; bottom: 0; left: 0;"></div>
+                            <div class="dimension-label" style="bottom: -25px; left: 0;">内向型</div>
+                            <div class="dimension-label" style="bottom: -25px; right: 0;">外向型</div>
+                            
+                            <!-- Y轴：知识维度 -->
+                            <div class="dimension-axis" style="height: 100%; width: 2px; left: 0; bottom: 0;"></div>
+                            <div class="dimension-label" style="top: 0; left: -60px; transform: rotate(-90deg); transform-origin: right center;">理论型</div>
+                            <div class="dimension-label" style="bottom: 0; left: -60px; transform: rotate(-90deg); transform-origin: right center;">实践型</div>
+                            
+                            <!-- Z轴：场景维度 (用渐变表示) -->
+                            <div class="dimension-label" style="top: 20px; right: 20px;">学术场景</div>
+                            <div class="dimension-label" style="bottom: 45px; right: 20px;">职业场景</div>
+                            
+                            <!-- 学生定位点 -->
+                            <div class="student-point" style="bottom: 30%; left: 60%;">
+                                <div class="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-blue-600 text-white text-xs px-2 py-1 rounded whitespace-nowrap">
+                                    <span id="studentPositionName">吴耀武</span>的适配点
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="font-medium text-lg mb-3">适配分析</h3>
+                            <p class="text-gray-600 mb-4">基于<span id="studentAnalysisName">吴耀武</span>同学的输入信息，系统从性格、知识、场景三个维度进行了全面分析：</p>
+                            <ul class="space-y-3">
+                                <li class="flex items-start">
+                                    <div class="bg-blue-100 rounded-full p-1 mt-1 mr-3">
+                                        <i class="fas fa-user text-blue-600 text-sm"></i>
+                                    </div>
+                                    <div>
+                                        <span class="font-medium">性格维度：</span>
+                                        <span class="text-gray-600">偏向外向型，喜欢互动和实践，但也具备独立思考能力</span>
+                                    </div>
+                                </li>
+                                <li class="flex items-start">
+                                    <div class="bg-blue-100 rounded-full p-1 mt-1 mr-3">
+                                        <i class="fas fa-book text-blue-600 text-sm"></i>
+                                    </div>
+                                    <div>
+                                        <span class="font-medium">知识维度：</span>
+                                        <span class="text-gray-600">倾向实践型学习，动手能力强，但理论知识仍需加强</span>
+                                    </div>
+                                </li>
+                                <li class="flex items-start">
+                                    <div class="bg-blue-100 rounded-full p-1 mt-1 mr-3">
+                                        <i class="fas fa-briefcase text-blue-600 text-sm"></i>
+                                    </div>
+                                    <div>
+                                        <span class="font-medium">场景维度：</span>
+                                        <span class="text-gray-600">主要关注职业场景应用，特别是商务翻译领域</span>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 个性化学习方案 -->
+            <div class="card p-6 mb-8">
+                <div class="flex items-center mb-6">
+                    <div class="feature-icon mr-4">
+                        <i class="fas fa-clipboard-list"></i>
+                    </div>
+                    <h2 class="text-xl font-semibold">个性化学习方案</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="font-medium text-lg mb-4">基于三维适配的定制方案</h3>
+                        <div class="space-y-4">
+                            <div class="bg-blue-50 p-4 rounded-lg">
+                                <h4 class="font-medium text-blue-800 mb-2">短期目标 (1-3个月)</h4>
+                                <ul class="space-y-2">
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check-circle text-blue-600 mt-1 mr-2"></i>
+                                        <span>完成《商务英语翻译实务》课程</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check-circle text-blue-600 mt-1 mr-2"></i>
+                                        <span>参加每周翻译工作坊，提升实践能力</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check-circle text-blue-600 mt-1 mr-2"></i>
+                                        <span>每天进行30分钟专业八级词汇积累</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="bg-blue-50 p-4 rounded-lg">
+                                <h4 class="font-medium text-blue-800 mb-2">中期目标 (4-6个月)</h4>
+                                <ul class="space-y-2">
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check-circle text-blue-600 mt-1 mr-2"></i>
+                                        <span>完成1万字商务文本翻译实践</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check-circle text-blue-600 mt-1 mr-2"></i>
+                                        <span>通过英语专业八级考试</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check-circle text-blue-600 mt-1 mr-2"></i>
+                                        <span>参与校企合作翻译项目，积累实战经验</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="bg-blue-50 p-4 rounded-lg">
+                                <h4 class="font-medium text-blue-800 mb-2">长期目标 (6-12个月)</h4>
+                                <ul class="space-y-2">
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check-circle text-blue-600 mt-1 mr-2"></i>
+                                        <span>获得CATTI二级翻译证书</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check-circle text-blue-600 mt-1 mr-2"></i>
+                                        <span>建立个人翻译作品集网站</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check-circle text-blue-600 mt-1 mr-2"></i>
+                                        <span>完成至少2个大型商务翻译项目</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="font-medium text-lg mb-4">学习进度跟踪</h3>
+                        <div class="chart-container">
+                            <canvas id="progressChart"></canvas>
+                        </div>
+                        <div class="mt-6 bg-gray-50 p-4 rounded-lg">
+                            <h4 class="font-medium mb-3">学习建议</h4>
+                            <p class="text-gray-600 mb-3">根据您的学习特征和进度，系统建议：</p>
+                            <ul class="space-y-2 text-gray-600">
+                                <li class="flex items-start">
+                                    <i class="fas fa-lightbulb text-yellow-500 mt-1 mr-2"></i>
+                                    <span>增加小组学习活动频率，发挥您的团队协作优势</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fas fa-lightbulb text-yellow-500 mt-1 mr-2"></i>
+                                    <span>利用视觉学习资源，如翻译视频教程和图表</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fas fa-lightbulb text-yellow-500 mt-1 mr-2"></i>
+                                    <span>设置每日翻译任务提醒，提高自主学习能力</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 资源推荐和校内服务联动 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- 资源推荐 -->
+                <div class="card p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="feature-icon mr-4">
+                            <i class="fas fa-book-open"></i>
+                        </div>
+                        <h2 class="text-xl font-semibold">资源推荐</h2>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="border-b pb-4">
+                            <h3 class="font-medium mb-3">课程资源</h3>
+                            <div class="space-y-3">
+                                <div class="bg-gray-50 p-3 rounded-lg">
+                                    <div class="flex justify-between items-center">
+                                        <div class="flex items-center">
+                                            <span class="font-medium">商务英语翻译实务</span>
+                                            <span class="resource-source">B站：UP主"翻译学人"</span>
+                                        </div>
+                                        <span class="text-blue-600 text-sm">推荐度 95%</span>
+                                    </div>
+                                    <div class="mt-2 flex flex-wrap">
+                                        <span class="resource-tag">线上课程</span>
+                                        <span class="resource-tag">商务翻译</span>
+                                        <span class="resource-tag">案例教学</span>
+                                    </div>
+                                    <div class="conflict-check no-conflict">
+                                        <i class="fas fa-check-circle mr-1"></i>与"高级口译"课程无冲突
+                                    </div>
+                                </div>
+                                <div class="bg-gray-50 p-3 rounded-lg">
+                                    <div class="flex justify-between items-center">
+                                        <div class="flex items-center">
+                                            <span class="font-medium">英语专业八级备考指南</span>
+                                            <span class="resource-source">慕课：北京外国语大学</span>
+                                        </div>
+                                        <span class="text-blue-600 text-sm">推荐度 92%</span>
+                                    </div>
+                                    <div class="mt-2 flex flex-wrap">
+                                        <span class="resource-tag">考试辅导</span>
+                                        <span class="resource-tag">真题解析</span>
+                                        <span class="resource-tag">模拟测试</span>
+                                    </div>
+                                    <div class="conflict-check no-conflict">
+                                        <i class="fas fa-check-circle mr-1"></i>与当前课程表无冲突
+                                    </div>
+                                </div>
+                                <div class="bg-gray-50 p-3 rounded-lg">
+                                    <div class="flex justify-between items-center">
+                                        <div class="flex items-center">
+                                            <span class="font-medium">CATTI二级翻译备考策略</span>
+                                            <span class="resource-source">中国翻译协会</span>
+                                        </div>
+                                        <span class="text-blue-600 text-sm">推荐度 88%</span>
+                                    </div>
+                                    <div class="mt-2 flex flex-wrap">
+                                        <span class="resource-tag">证书备考</span>
+                                        <span class="resource-tag">技巧讲解</span>
+                                        <span class="resource-tag">实战训练</span>
+                                    </div>
+                                    <div class="conflict-check no-conflict">
+                                        <i class="fas fa-check-circle mr-1"></i>与当前课程表无冲突
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="font-medium mb-3">实践资源</h3>
+                            <div class="space-y-3">
+                                <div class="bg-gray-50 p-3 rounded-lg">
+                                    <div class="flex justify-between items-center">
+                                        <div class="flex items-center">
+                                            <span class="font-medium">校企合作翻译项目</span>
+                                            <span class="resource-source">同传实训室 SC302，周三14:00-16:00</span>
+                                        </div>
+                                        <span class="text-blue-600 text-sm">推荐度 90%</span>
+                                    </div>
+                                    <div class="mt-2 flex flex-wrap">
+                                        <span class="resource-tag">实战项目</span>
+                                        <span class="resource-tag">商务领域</span>
+                                        <span class="resource-tag">团队协作</span>
+                                    </div>
+                                    <div class="conflict-check no-conflict">
+                                        <i class="fas fa-check-circle mr-1"></i>与"笔译理论与实践"课程无冲突
+                                    </div>
+                                </div>
+                                <div class="bg-gray-50 p-3 rounded-lg">
+                                    <div class="flex justify-between items-center">
+                                        <div class="flex items-center">
+                                            <span class="font-medium">翻译工作坊</span>
+                                            <span class="resource-source">语言实验室 LA201，周五16:00-18:00</span>
+                                        </div>
+                                        <span class="text-blue-600 text-sm">推荐度 85%</span>
+                                    </div>
+                                    <div class="mt-2 flex flex-wrap">
+                                        <span class="resource-tag">每周活动</span>
+                                        <span class="resource-tag">互动学习</span>
+                                        <span class="resource-tag">专家指导</span>
+                                    </div>
+                                    <div class="conflict-check has-conflict">
+                                        <i class="fas fa-exclamation-circle mr-1"></i>与"跨文化交际"课程有冲突
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 校内服务联动 -->
+                <div class="card p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="feature-icon mr-4">
+                            <i class="fas fa-university"></i>
+                        </div>
+                        <h2 class="text-xl font-semibold">校内服务联动</h2>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="service-card bg-gray-50 p-4 rounded-lg">
+                            <div class="flex justify-between items-center mb-2">
+                                <h3 class="font-medium">翻译实践中心</h3>
+                                <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">可预约</span>
+                            </div>
+                            <p class="text-gray-600 text-sm mb-3">提供专业翻译设备和实践环境，支持学生开展翻译项目和练习。</p>
+                            <div class="flex justify-between items-center">
+                                <span class="text-blue-600 text-sm">开放时间：周一至周五 9:00-18:00</span>
+                                <button class="bg-blue-600 text-white text-sm px-3 py-1 rounded hover:bg-blue-700 transition-colors">
+                                    立即预约
+                                </button>
+                            </div>
+                        </div>
+                        <div class="service-card bg-gray-50 p-4 rounded-lg">
+                            <div class="flex justify-between items-center mb-2">
+                                <h3 class="font-medium">职业发展中心</h3>
+                                <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">可咨询</span>
+                            </div>
+                            <p class="text-gray-600 text-sm mb-3">提供翻译行业就业指导、简历修改和面试技巧培训等服务。</p>
+                            <div class="flex justify-between items-center">
+                                <span class="text-blue-600 text-sm">咨询时间：周二、周四 14:00-17:00</span>
+                                <button class="bg-blue-600 text-white text-sm px-3 py-1 rounded hover:bg-blue-700 transition-colors">
+                                    预约咨询
+                                </button>
+                            </div>
+                        </div>
+                        <div class="service-card bg-gray-50 p-4 rounded-lg">
+                            <div class="flex justify-between items-center mb-2">
+                                <h3 class="font-medium">语言实验室</h3>
+                                <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">可使用</span>
+                            </div>
+                            <p class="text-gray-600 text-sm mb-3">配备专业语言学习设备，提供听力训练、口语练习和翻译实践等功能。</p>
+                            <div class="flex justify-between items-center">
+                                <span class="text-blue-600 text-sm">开放时间：周一至周日 8:00-22:00</span>
+                                <button class="bg-blue-600 text-white text-sm px-3 py-1 rounded hover:bg-blue-700 transition-colors">
+                                    查看详情
+                                </button>
+                            </div>
+                        </div>
+                        <div class="service-card bg-gray-50 p-4 rounded-lg">
+                            <div class="flex justify-between items-center mb-2">
+                                <h3 class="font-medium">翻译社团</h3>
+                                <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">可加入</span>
+                            </div>
+                            <p class="text-gray-600 text-sm mb-3">定期组织翻译交流活动、专题讲座和实践项目，提供翻译学习和交流平台。</p>
+                            <div class="flex justify-between items-center">
+                                <span class="text-blue-600 text-sm">每周三 18:30 举行例会</span>
+                                <button class="bg-blue-600 text-white text-sm px-3 py-1 rounded hover:bg-blue-700 transition-colors">
+                                    申请加入
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-gray-800 text-white py-8 px-4 mt-12">
+        <div class="container mx-auto max-w-6xl">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <h2 class="text-xl font-bold">智绘千面教育导航系统</h2>
+                    <p class="text-gray-400 text-sm mt-1">个性化教育解决方案提供商</p>
+                </div>
+                <div class="text-gray-400 text-sm">
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 选项卡切换功能
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取所有选项卡和内容区域
+            const tabs = document.querySelectorAll('.nav-tab');
+            const contentSections = document.querySelectorAll('.content-section');
+            
+            // 为每个选项卡添加点击事件
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // 移除所有选项卡的active类
+                    tabs.forEach(t => {
+                        t.classList.remove('active');
+                        t.classList.add('text-gray-500');
+                    });
+                    
+                    // 为当前点击的选项卡添加active类
+                    this.classList.add('active');
+                    this.classList.remove('text-gray-500');
+                    
+                    // 隐藏所有内容区域
+                    contentSections.forEach(section => {
+                        section.classList.remove('active');
+                    });
+                    
+                    // 显示与当前选项卡对应的内容区域
+                    const tabId = this.getAttribute('data-tab');
+                    document.getElementById(tabId).classList.add('active');
+                    
+                    // 如果是系统输出内容区域，初始化图表
+                    if (tabId === 'output-results') {
+                        initProgressChart();
+                    }
+                });
+            });
+            
+            // 表单验证和提交处理
+            const studentForm = document.getElementById('studentForm');
+            const needsError = document.getElementById('needsError');
+            
+            studentForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // 检查是否至少选择了一项核心需求
+                const needsCheckboxes = document.querySelectorAll('input[name="needs"]:checked');
+                if (needsCheckboxes.length === 0) {
+                    needsError.classList.remove('hidden');
+                    return;
+                } else {
+                    needsError.classList.add('hidden');
+                }
+                
+                // 显示加载动画
+                const loadingOverlay = document.getElementById('loadingOverlay');
+                loadingOverlay.classList.add('active');
+                
+                // 获取表单数据
+                const formData = {
+                    name: document.getElementById('name').value,
+                    major: document.getElementById('major').value,
+                    grade: document.getElementById('grade').value,
+                    mbti: document.getElementById('mbti').value,
+                    strengths: document.getElementById('strengths').value,
+                    weaknesses: document.getElementById('weaknesses').value,
+                    learningHabits: document.getElementById('learningHabits').value,
+                    needs: Array.from(needsCheckboxes).map(checkbox => checkbox.value)
+                };
+                
+                // 模拟数据处理和页面跳转
+                setTimeout(function() {
+                    // 隐藏加载动画
+                    loadingOverlay.classList.remove('active');
+                    
+                    // 更新输出页面的数据
+                    updateOutputData(formData);
+                    
+                    // 切换到结果页面
+                    tabs.forEach(t => {
+                        t.classList.remove('active');
+                        t.classList.add('text-gray-500');
+                    });
+                    
+                    document.querySelector('[data-tab="output-results"]').classList.add('active');
+                    document.querySelector('[data-tab="output-results"]').classList.remove('text-gray-500');
+                    
+                    contentSections.forEach(section => {
+                        section.classList.remove('active');
+                    });
+                    
+                    document.getElementById('output-results').classList.add('active');
+                    
+                    // 初始化图表
+                    initProgressChart();
+                }, 2000);
+            });
+            
+            // 从教务系统读取数据按钮
+            const syncDataButton = document.getElementById('syncDataButton');
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notificationText');
+            
+            syncDataButton.addEventListener('click', function() {
+                // 模拟从教务系统读取数据
+                this.disabled = true;
+                this.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>正在同步数据...';
+                
+                setTimeout(() => {
+                    // 恢复按钮状态
+                    this.disabled = false;
+                    this.innerHTML = '<i class="fas fa-sync-alt mr-2"></i>从教务系统读取数据';
+                    
+                    // 显示通知
+                    notificationText.textContent = '成绩数据已同步';
+                    notification.classList.add('show');
+                    
+                    // 3秒后隐藏通知
+                    setTimeout(() => {
+                        notification.classList.remove('show');
+                    }, 3000);
+                    
+                    // 模拟填充表单数据
+                    document.getElementById('name').value = '吴耀武';
+                    document.getElementById('major').value = '翻译';
+                    document.getElementById('grade').value = '2023级';
+                    document.getElementById('mbti').value = 'ENTJ';
+                    document.getElementById('strengths').value = '口语、写作、笔译';
+                    document.getElementById('weaknesses').value = '听力、词汇量';
+                    document.getElementById('learningHabits').value = '英语书听说：95 译者写作基础：92 国际商法：98 喜欢早晨学习、偏好视觉学习、通过实践掌握知识';
+                    
+                    // 选中一些需求
+                    document.getElementById('need1').checked = true;
+                    document.getElementById('need2').checked = true;
+                    document.getElementById('need3').checked = true;
+                    document.getElementById('need4').checked = true;
+                }, 1500);
+            });
+            
+            // 更新输出页面的数据
+            function updateOutputData(formData) {
+                // 更新基础信息
+                document.getElementById('studentName').textContent = formData.name || '吴耀武';
+                document.getElementById('studentMajor').textContent = formData.major;
+                document.getElementById('studentGrade').textContent = formData.grade;
+                
+                // 更新学生姓名引用
+                document.getElementById('studentPositionName').textContent = formData.name || '吴耀武';
+                document.getElementById('studentAnalysisName').textContent = formData.name || '吴耀武';
+                
+                // 更新学习需求
+                const needsList = document.getElementById('studentNeeds');
+                needsList.innerHTML = '';
+                
+                formData.needs.forEach(need => {
+                    const li = document.createElement('li');
+                    li.className = 'flex items-start';
+                    li.innerHTML = `
+                        <i class="fas fa-check-circle text-blue-500 mt-1 mr-2"></i>
+                        <span>${need}</span>
+                    `;
+                    needsList.appendChild(li);
+                });
+                
+                // 根据学习习惯更新学习特征
+                if (formData.learningHabits.includes('视觉学习')) {
+                    // 可以根据实际情况调整学习特征数据
+                }
+                
+                // 模拟更新平均分
+                const randomGrade = Math.floor(Math.random() * 15) + 75; // 生成75-89之间的随机数
+                document.getElementById('averageGrade').textContent = `${randomGrade}/100`;
+                const gradeProgress = document.querySelector('#gradesAndNeeds .progress-value');
+                gradeProgress.style.width = `${randomGrade}%`;
+            }
+            
+            // 初始化进度图表（使用折线图）
+            function initProgressChart() {
+                const ctx = document.getElementById('progressChart').getContext('2d');
+                
+                // 检查图表是否已经存在，如果存在则销毁
+                if (window.progressChart) {
+                    window.progressChart.destroy();
+                }
+                
+                // 创建新图表（折线图）
+                window.progressChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
+                        datasets: [{
+                            label: '文学翻译能力提升趋势',
+                            data: [85, 88, 90, 87, 92, 94, 95],
+                            backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                            borderColor: 'rgba(37, 99, 235, 1)',
+                            borderWidth: 2,
+                            tension: 0.3,
+                            fill: true,
+                            pointBackgroundColor: 'rgba(37, 99, 235, 1)',
+                            pointRadius: 5,
+                            pointHoverRadius: 7,
+                            pointStyle: 'circle'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                min: 80,
+                                max: 100,
+                                ticks: {
+                                    callback: function(value) {
+                                        return value + '%';
+                                    }
+                                },
+                                title: {
+                                    display: true,
+                                    text: '完成度'
+                                }
+                            },
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: '近7天'
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            },
+                            title: {
+                                display: true,
+                                text: '文学翻译能力提升趋势',
+                                font: {
+                                    size: 16
+                                }
+                            },
+                            tooltip: {
+                                mode: 'index',
+                                intersect: false,
+                                callbacks: {
+                                    label: function(context) {
+                                        return `完成度: ${context.parsed.y}%`;
+                                    }
+                                }
+                            },
+                            datalabels: {
+                                display: true,
+                                color: 'rgba(37, 99, 235, 1)',
+                                font: {
+                                    weight: 'bold'
+                                },
+                                formatter: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        },
+                        interaction: {
+                            mode: 'nearest',
+                            axis: 'x',
+                            intersect: false
+                        }
+                    }
+                });
+            }
+            
+            // 为所有按钮添加简单的点击效果
+            const buttons = document.querySelectorAll('button');
+            buttons.forEach(button => {
+                button.addEventListener('click', function() {
+                    this.classList.add('scale-95');
+                    setTimeout(() => {
+                        this.classList.remove('scale-95');
+                    }, 150);
+                    
+                    // 模拟按钮点击后的反馈
+                    if (this.textContent.trim() === '立即预约' || 
+                        this.textContent.trim() === '预约咨询' ||
+                        this.textContent.trim() === '申请加入') {
+                        alert('预约/申请已提交，我们将尽快与您联系！');
+                    } else if (this.textContent.trim() === '查看详情') {
+                        alert('您可以通过学校官网查看更多详细信息。');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
